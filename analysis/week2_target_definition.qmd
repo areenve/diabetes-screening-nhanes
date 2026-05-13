@@ -1,0 +1,73 @@
+---
+title: "Target Definition – Undiagnosed Diabetes"
+author: "Arina Veprikova"
+format: html
+editor: source
+---
+
+## Objective
+
+Define a clinically meaningful target variable for undiagnosed diabetes using NHANES data.
+
+------------------------------------------------------------------------
+
+## Definition
+
+Undiagnosed diabetes is defined as:
+
+-   HbA1c ≥ 6.5%
+-   No self-reported diagnosis
+-   Not taking diabetes medication
+
+------------------------------------------------------------------------
+
+## Data Preparation
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(here)
+source(here("R", "02_explore.R"))
+```
+
+### Sample Size
+
+```{r}
+#| label: sample-size
+
+nrow(nhanes)
+```
+
+### Target Variable Distribution
+
+```{r}
+#| label: undx-table
+
+table(nhanes$undx_dm)
+```
+
+### Survey-weighted Prevalence
+
+```{r}
+#| label: undx-prevalence
+
+svymean(~undx_dm, design, na.rm = TRUE)
+```
+
+------------------------------------------------------------------------
+
+## Interpretation
+
+Using an HbA1c-only definition, **284 adults** met criteria for undiagnosed diabetes. The survey-weighted prevalence was approximately **2.4%** (SE = 0.0019).
+
+This estimate reflects individuals with clinically elevated glucose levels who have not been diagnosed or treated, representing a key population for early detection.
+
+------------------------------------------------------------------------
+
+## Notes
+
+-   HbA1c was used as the primary biomarker
+-   Fasting glucose was not included at this stage
+-   Pregnancy exclusion will be refined in future iterations

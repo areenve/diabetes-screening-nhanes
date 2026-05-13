@@ -1,0 +1,197 @@
+---
+title: "Feature Engineering, Modeling, and Tuning"
+author: "Arina Veprikova"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    theme: cosmo
+editor: source
+---
+
+## Objective
+
+The goal of this stage is to improve prediction of undiagnosed diabetes by:
+
+-   Engineering meaningful features
+-   Comparing multiple models
+-   Improving model performance through tuning
+
+------------------------------------------------------------------------
+
+## Feature Engineering
+
+### Motivation
+
+Raw NHANES variables may not directly capture clinical risk. We transform them into interpretable features that reflect real-world risk factors.
+
+### Feature Creation
+
+```{r}
+#| label: run-features
+#| message: false
+#| warning: false
+
+library(here)
+source(here("R", "03_features.r"), local = knitr::knit_global())
+```
+
+### Feature Overview
+
+```{r}
+#| label: feature-names
+
+names(nhanes_features)
+```
+
+### Key Distributions
+
+```{r}
+#| label: feature-distributions
+
+table(nhanes_features$age_group, useNA = "ifany")
+table(nhanes_features$bmi_category, useNA = "ifany")
+table(nhanes_features$age_bmi_risk, useNA = "ifany")
+```
+
+### Interpretation
+
+-   The dataset includes a balanced distribution across age groups
+-   A large proportion of individuals fall into overweight/obese categories
+-   Interaction features (age + BMI) introduce additional risk structure
+
+Feature engineering introduces nonlinear relationships that simple variables miss.
+
+------------------------------------------------------------------------
+
+## Model Comparison
+
+### Data Preparation
+
+```{r}
+#| label: run-models
+#| message: false
+#| warning: false
+#| results: hide
+
+# 04_baseline.r builds the logistic regression (creates `preds`, `class_preds`)
+# 05_model.r builds the random forest and XGBoost (creates `rf_preds`, `xgb_preds`)
+source(here("R", "04_baseline.r"), local = knitr::knit_global())
+source(here("R", "05_model.r"), local = knitr::knit_global())
+```
+
+### Logistic Regression (Baseline)
+
+```{r}
+#| label: log-metrics
+
+roc_auc(preds, truth = undx_dm, .pred_1, event_level = "second")
+pr_auc(preds, truth = undx_dm, .pred_1, event_level = "second")
+```
+
+### Random Forest
+
+```{r}
+#| label: rf-metrics
+
+roc_auc(rf_preds, truth = undx_dm, .pred_1, event_level = "second")
+pr_auc(rf_preds, truth = undx_dm, .pred_1, event_level = "second")
+```
+
+### XGBoost (Baseline)
+
+```{r}
+#| label: xgb-metrics
+
+roc_auc(xgb_preds, truth = undx_dm, .pred_1, event_level = "second")
+pr_auc(xgb_preds, truth = undx_dm, .pred_1, event_level = "second")
+```
+
+### Interpretation
+
+-   Logistic regression achieved the highest ROC AUC (**\~0.70**)
+-   Tree-based models performed slightly worse
+
+This suggests:
+
+-   The signal in the data is largely linear
+-   More complex models do not automatically improve performance
+
+------------------------------------------------------------------------
+
+## XGBoost Tuning
+
+### Motivation
+
+Initial XGBoost performance was moderate. We attempt to improve it using hyperparameter tuning.
+
+### Tuning Process
+
+```{r}
+#| label: run-tuning
+#| message: false
+#| warning: false
+
+source(here("R", "06_tuning.r"), local = knitr::knit_global())
+```
+
+### Tuned Model Performance
+
+```{r}
+#| label: tuned-metrics
+
+roc_auc(preds, truth = undx_dm, .pred_1, event_level = "second")
+pr_auc(preds, truth = undx_dm, .pred_1, event_level = "second")
+```
+
+### Interpretation
+
+-   Tuned XGBoost achieved **\~0.70 ROC AUC**
+-   Performance is similar to logistic regression
+
+**Key insight:** Even after tuning, model complexity does not significantly improve results.
+
+------------------------------------------------------------------------
+
+## Key Insights
+
+### 1. Feature Engineering Improves Models
+
+Performance increased after adding engineered features:
+
+-   Random Forest improved noticeably
+-   XGBoost improved moderately
+
+Derived features capture hidden structure in the data.
+
+### 2. Logistic Regression Remains Strong
+
+Despite trying more complex models:
+
+-   Logistic regression performed best or equally well
+-   It is simpler and more interpretable
+
+This is especially valuable in healthcare settings.
+
+### 3. More Complex ≠ Better
+
+Even after tuning:
+
+-   XGBoost did not outperform logistic regression
+-   Indicates limited nonlinear signal in the data
+
+### 4. Class Imbalance Matters
+
+-   PR AUC remains low (**\~0.05–0.06**)
+-   Undiagnosed diabetes is a rare outcome
+
+This significantly affects both model evaluation and interpretation.
+
+------------------------------------------------------------------------
+
+## Limitations
+
+-   Limited features (no behavioral or longitudinal data)
+-   No threshold optimization yet
+-   Model focuses on prediction, not causal inference

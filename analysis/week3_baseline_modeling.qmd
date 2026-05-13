@@ -1,0 +1,122 @@
+---
+title: "Baseline Modeling – Undiagnosed Diabetes"
+author: "Arina Veprikova"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    theme: cosmo
+editor: source
+---
+
+## Objective
+
+Establish baseline models to predict undiagnosed diabetes and evaluate their performance against a simple clinical heuristic.
+
+------------------------------------------------------------------------
+
+## Data
+
+```{r}
+#| label: load-data
+#| message: false
+#| warning: false
+
+library(here)
+nhanes <- readRDS(here("data", "processed", "analytic_cohort.rds"))
+```
+
+------------------------------------------------------------------------
+
+## Model Setup
+
+We trained a logistic regression model using basic clinical and demographic features:
+
+-   Age
+-   Sex
+-   BMI
+-   Waist circumference
+-   Income-to-poverty ratio
+
+```{r}
+#| label: run-baseline
+#| message: false
+#| warning: false
+
+source(here("R", "04_baseline.R"))
+```
+
+------------------------------------------------------------------------
+
+## Model Performance
+
+### Logistic Regression
+
+-   **ROC AUC:** 0.704
+-   **PR AUC:** 0.062
+
+The model demonstrates moderate ability to distinguish individuals with undiagnosed diabetes.
+
+### Rule-Based Baseline
+
+A simple clinical heuristic was tested:
+
+-   BMI \> 30 **AND** Age \> 45
+-   **ROC AUC:** 0.653
+
+This provides a clinical benchmark for comparison.
+
+------------------------------------------------------------------------
+
+## Threshold Tuning
+
+Due to class imbalance (\~2–3% prevalence), the default classification threshold (0.5) failed to identify any positive cases. We adjusted the threshold to better suit a screening context.
+
+```{r}
+#| label: confusion-matrix
+
+conf_mat(class_preds, truth = undx_dm, estimate = .pred_class)
+```
+
+### Classification Performance
+
+-   **Sensitivity:** 0.453
+-   **Specificity:** 0.800
+
+------------------------------------------------------------------------
+
+## Interpretation
+
+The logistic regression model outperformed the rule-based baseline (**0.70 vs 0.65 ROC AUC**), demonstrating the value of combining multiple predictors.
+
+At the adjusted threshold:
+
+-   The model correctly identifies **\~45%** of undiagnosed cases
+-   While maintaining **80%** specificity
+
+This reflects a meaningful tradeoff for screening applications, where missing true cases is more costly than false positives.
+
+------------------------------------------------------------------------
+
+## Key Insights
+
+-   Class imbalance significantly impacts model behavior
+-   Default thresholds are inappropriate for rare conditions
+-   Threshold tuning improves clinical usefulness
+-   Even simple models can outperform heuristic rules
+
+------------------------------------------------------------------------
+
+## Conclusion
+
+The baseline model provides a solid foundation for further improvement. Future steps will focus on feature engineering and more advanced models (e.g., regularized regression, gradient boosting) to improve sensitivity and overall predictive performance.
+
+------------------------------------------------------------------------
+
+## Next Steps
+
+-   Add lab-derived features (fasting glucose, lipid panel)
+-   Test penalized regression (LASSO, ridge)
+-   Compare with tree-based models (random forest, XGBoost)
+-   Calibrate probabilities for downstream clinical use

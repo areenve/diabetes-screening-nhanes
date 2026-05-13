@@ -1,0 +1,81 @@
+---
+title: "Threshold Selection for Screening"
+author: "Arina Veprikova"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    theme: cosmo
+editor: source
+---
+
+## Objective
+
+The goal of this step is to choose a classification threshold that makes the model useful as a **screening tool** for undiagnosed diabetes.
+
+Unlike diagnosis, screening prioritizes **sensitivity**: we want to catch as many potential cases as possible, even if that creates more false positives.
+
+------------------------------------------------------------------------
+
+## Threshold Analysis
+
+```{r}
+#| label: run-threshold
+#| message: false
+#| warning: false
+#| results: hide
+
+library(here)
+
+# 04_baseline.r trains the logistic regression and creates `preds`
+# 07_threshold.r reads `preds` and produces `threshold_results`
+source(here("R", "04_baseline.r"), local = knitr::knit_global())
+source(here("R", "07_threshold.r"), local = knitr::knit_global())
+```
+
+```{r}
+#| label: threshold-results
+
+threshold_results
+```
+
+------------------------------------------------------------------------
+
+## Interpretation
+
+The default threshold of **0.50** is inappropriate for this problem because undiagnosed diabetes is rare and predicted probabilities are generally low.
+
+At higher thresholds, the model predicts almost no positive cases, which leads to very low sensitivity.
+
+The threshold comparison shows:
+
+-   At threshold **0.03**, sensitivity is approximately **85.9%**
+-   Specificity is approximately **47.2%**
+-   This means the model catches most undiagnosed cases, but also flags more false positives
+
+------------------------------------------------------------------------
+
+## Selected Threshold
+
+A threshold of **0.03** was selected.
+
+This threshold is clinically reasonable for a screening setting because missing true undiagnosed diabetes cases is more costly than sending extra people for confirmatory HbA1c testing.
+
+------------------------------------------------------------------------
+
+## Key Insight
+
+Model performance is not only about ROC AUC or PR AUC.
+
+A model becomes useful only when its predicted probabilities are converted into a decision rule that matches the clinical goal.
+
+In this project, lowering the threshold changed the model from a conservative classifier into a practical screening tool.
+
+------------------------------------------------------------------------
+
+## Conclusion
+
+Threshold selection substantially improved the clinical usefulness of the model.
+
+The selected threshold prioritizes **sensitivity**, making the model more appropriate for early detection of undiagnosed diabetes.

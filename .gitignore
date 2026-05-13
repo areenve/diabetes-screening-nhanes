@@ -1,0 +1,14 @@
+.DS_Store
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# renv keeps the lockfile and activation script in git, not the local package cache.
+renv/library/
+renv/staging/
+
+# Quarto/R Markdown caches
+*_cache/
+*_files/
+.quarto/

@@ -1,0 +1,74 @@
+---
+title: "Week 1: NHANES EDA — Diabetes Screening"
+author: "Arina Veprikova"
+format: html
+editor: visual
+---
+
+```{r}
+library(here)
+```
+
+## Clinical Question
+
+Can non-laboratory primary care variables identify individuals with likely diabetes?
+
+## Data
+
+NHANES 2017–March 2020 pre-pandemic cycles.
+
+## Inclusion Criteria
+
+-   Adults aged 20+
+
+------------------------------------------------------------------------
+
+## Load Data
+
+```{r}
+source(here::here("R", "02_explore.R"))
+```
+
+------------------------------------------------------------------------
+
+## Sample Size
+
+```{r}
+nrow(nhanes)
+```
+
+------------------------------------------------------------------------
+
+## Preliminary Diabetes Prevalence (EDA)
+
+### Unweighted
+
+```{r}
+mean(nhanes$diabetes_prelim, na.rm = TRUE)
+```
+
+### Survey-weighted
+
+```{r}
+svymean(~diabetes_prelim, design, na.rm = TRUE)
+```
+
+```         
+The unweighted estimate (14.5%) overstates diabetes prevalence due to oversampling of high-risk groups in NHANES. The survey-weighted estimate (~10.3%) better reflects the true population prevalence.
+```
+
+------------------------------------------------------------------------
+
+## Missingness
+
+```{r}
+vis_miss(nhanes)
+```
+
+------------------------------------------------------------------------
+
+## Key Insights
+
+-   Unweighted prevalence overestimates population diabetes burden\
+-   Weighted estimate (\~10%) reflects US population more accurately\
+-   Missingness is substantial and structured, requiring careful handling
